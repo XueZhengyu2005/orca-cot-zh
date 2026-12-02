@@ -1,0 +1,46 @@
+{
+  "manifestVersion": 1,
+  "id": "cot-zh",
+  "publisher": "local",
+  "name": "思维链中文",
+  "version": "0.1.0",
+  "description": "把 coding agent 的英文思维链按轮次分组并翻译成简体中文。使用 DeepSeek API。",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.245"
+  },
+  "pluginApi": 1,
+  "main": "main.mjs",
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "notifications:show" },
+    { "kind": "storage" },
+    { "kind": "events:subscribe" }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "cot-zh-panel",
+        "title": "思维链中文",
+        "icon": "bot",
+        "entry": "panel/index.html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "cotZh.translateAll",
+        "title": "思维链中文：翻译全部",
+        "context": "global"
+      },
+      {
+        "id": "cotZh.togglePanel",
+        "title": "思维链中文：显示/隐藏面板",
+        "context": "global"
+      }
+    ],
+    "events": [
+      { "on": "agent.status.changed" },
+      { "on": "workspace.changed" }
+    ]
+  }
+}

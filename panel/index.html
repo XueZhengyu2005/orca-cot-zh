@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>思维链中文</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ui-size: 13px;
+      --reading-size: 13px;
+      --fs-title: calc(var(--ui-size) * 1.05);
+      --fs-base: var(--ui-size);
+      --fs-sm: max(11px, calc(var(--ui-size) * 0.88));
+      --fs-xs: max(10px, calc(var(--ui-size) * 0.78));
+
+      --bg: #ffffff;
+      --bg-subtle: #f7f8fa;
+      --bg-card: #ffffff;
+      --bg-en: #f5f6f9;
+      --bg-hover: #f0f2f6;
+      --bg-active: #e6e9f0;
+      --bg-code: #eef0f5;
+      --bg-pre: #f4f5f8;
+      --border: #e5e7ec;
+      --border-strong: #cfd4de;
+
+      --text: #18181b;
+      --text-2: #3f3f46;
+      --muted: #667085;
+      --faint: #98a2b3;
+
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --accent-border: rgba(37, 99, 235, 0.30);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --warn-border: rgba(217, 119, 6, 0.30);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.28);
+
+      --primary-bg: #18181b;
+      --primary-hover: #2c2c32;
+      --primary-text: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.10);
+
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius: 9px;
+      --radius-lg: 11px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #141417;
+      --bg-subtle: #1a1b20;
+      --bg-card: #1d1e24;
+      --bg-en: #16171c;
+      --bg-hover: #252730;
+      --bg-active: #2e313d;
+      --bg-code: #282a34;
+      --bg-pre: #121318;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --text: #eceef2;
+      --text-2: #c6cbd6;
+      --muted: #8f96a6;
+      --faint: #676e7d;
+
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.36);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.30);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --danger-border: rgba(248, 113, 113, 0.34);
+
+      --primary-bg: #eceef2;
+      --primary-hover: #ffffff;
+      --primary-text: #141417;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="auto"] {
+        color-scheme: dark;
+        --bg: #141417;
+        --bg-subtle: #1a1b20;
+        --bg-card: #1d1e24;
+        --bg-en: #16171c;
+        --bg-hover: #252730;
+        --bg-active: #2e313d;
+        --bg-code: #282a34;
+        --bg-pre: #121318;
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.16);
+
+        --text: #eceef2;
+        --text-2: #c6cbd6;
+        --muted: #8f96a6;
+        --faint: #676e7d;
+
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.14);
+        --accent-border: rgba(96, 165, 250, 0.36);
+        --success: #4ade80;
+        --success-soft: rgba(74, 222, 128, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.14);
+        --warn-border: rgba(251, 191, 36, 0.30);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.12);
+        --danger-border: rgba(248, 113, 113, 0.34);
+
+        --primary-bg: #eceef2;
+        --primary-hover: #ffffff;
+        --primary-text: #141417;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: var(--fs-base);
+      line-height: 1.5;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--bg-card);
+      color: var(--text-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, color .15s, opacity .15s, transform .1s;
+      white-space: nowrap;
+    }
+    button:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); border-color: var(--muted); }
+    button:active:not(:disabled) { transform: scale(0.985); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    button.primary {
+      background: var(--primary-bg);
+      border-color: transparent;
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+    button.primary:hover:not(:disabled) { background: var(--primary-hover); color: var(--primary-text); }
+    button.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      padding: 4px 7px;
+    }
+    button.ghost:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); border-color: transparent; }
+    button.icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+    }
+    button.icon-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); border-color: var(--border); }
+    button.icon-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .svg-icon { width: 15px; height: 15px; flex: none; display: block; }
+    .svg-icon.sm { width: 13px; height: 13px; }
+    .spin { animation: spin .85s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 50% { opacity: .28; } }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+    .app { width: 100%; max-width: 100%; height: 100vh; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+
+    /* Header */
+    .head {
+      flex: none;
+      width: 100%;
+      overflow: hidden;
+      padding: 8px 12px 0;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .title-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .brand-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      flex: none;
+    }
+    .brand-meta { min-width: 0; flex: 1; }
+    .title-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .title { font-weight: 700; font-size: var(--fs-title); letter-spacing: -.01em; white-space: nowrap; }
+    .api-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--fs-xs);
+      color: var(--muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 7px;
+      min-width: 0;
+      max-width: 132px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .api-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .api-pill .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--faint); flex: none; }
+    .api-pill.ok .dot { background: var(--success); }
+    .api-pill.warn .dot { background: var(--warn); }
+    .api-pill.err .dot { background: var(--danger); }
+    .head-icons { display: flex; align-items: center; gap: 2px; flex: none; }
+
+    .chat-picker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 6px;
+      padding: 3px 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      min-height: 28px;
+      min-width: 0;
+    }
+    .chat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex: none;
+    }
+    .follow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      display: none;
+    }
+    .chat-picker.following .follow-dot { display: inline-block; }
+    .chat-picker.following .chat-label { color: var(--success); }
+    .chat-picker select {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: var(--fs-sm);
+      padding: 1px 2px;
+      outline: none;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .chat-picker select:disabled { color: var(--text-2); opacity: 1; cursor: default; }
+    .chat-picker.following select { appearance: none; -webkit-appearance: none; padding-right: 0; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      min-width: 0;
+    }
+    .toolbar .primary { flex: 1; min-width: 0; overflow: hidden; }
+    .toolbar .refresh-btn { flex: none; padding: 5px 8px; }
+    .filter-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      font-size: var(--fs-xs);
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      flex: none;
+    }
+    .filter-pill.visible { display: inline-flex; }
+    .filter-pill.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      padding: 4px 0 6px;
+      font-size: var(--fs-xs);
+      color: var(--muted);
+      min-width: 0;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--faint);
+      flex: none;
+    }
+    .status-strip.busy .status-dot { background: var(--accent); animation: pulse 1s infinite; }
+    .status-strip.ok .status-dot { background: var(--success); }
+    .status-strip.warn .status-dot { background: var(--warn); }
+    .status-strip.err .status-dot { background: var(--danger); }
+    .status-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status-count {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--text-2);
+      flex: none;
+    }
+    .status-cta {
+      padding: 2px 7px;
+      font-size: var(--fs-xs);
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: none;
+    }
+    .status-cta.visible { display: inline-flex; }
+
+    .progress-track {
+      height: 0;
+      margin: 0 -12px;
+      background: transparent;
+      overflow: hidden;
+      transition: height .2s ease;
+    }
+    .progress-track.active { height: 2px; background: var(--border); }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      opacity: 0;
+      transition: width .25s ease, opacity .2s ease;
+    }
+    .progress-track.active .progress-bar { opacity: 1; }
+    .progress-track.busy .progress-bar {
+      background: linear-gradient(90deg, var(--accent) 0%, #93c5fd 50%, var(--accent) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s linear infinite;
+    }
+
+    /* Main reading stream */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 18px;
+      scroll-behavior: smooth;
+    }
+    .turn-block + .turn-block { margin-top: 14px; }
+    .turn-sep {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 7px;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      font-size: var(--fs-xs);
+      cursor: pointer;
+      user-select: none;
+      transition: background .15s, color .15s;
+    }
+    .turn-sep:hover { background: var(--bg-hover); color: var(--text-2); }
+    .turn-prompt {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .turn-badge {
+      flex: none;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--faint);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 2.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      transition: border-color .18s, background .18s;
+      overflow: hidden;
+    }
+    .card + .card { margin-top: 9px; }
+    .card.state-done { border-left-color: var(--border-strong); }
+    .card.state-translating { border-left-color: var(--accent); border-color: var(--accent-border); }
+    .card.state-error { border-left-color: var(--danger); border-color: var(--danger-border); }
+
+    .card summary {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+      min-width: 0;
+      transition: background .14s;
+    }
+    .card summary:hover { background: var(--bg-hover); }
+    .card summary::-webkit-details-marker { display: none; }
+    .card-chev {
+      width: 14px;
+      height: 14px;
+      flex: none;
+      color: var(--faint);
+      transition: transform .18s ease, color .15s;
+    }
+    .card[open] .card-chev { transform: rotate(90deg); color: var(--muted); }
+    .card-state-ico { width: 14px; height: 14px; flex: none; display: grid; place-items: center; color: var(--muted); transition: color .15s; }
+    .card[open].state-done .card-state-ico { color: var(--accent); }
+    .card.state-pending .card-state-ico { color: var(--faint); }
+    .card.state-translating .card-state-ico { color: var(--accent); }
+    .card.state-error .card-state-ico { color: var(--danger); }
+    .card-title {
+      flex: 1;
+      min-width: 0;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .card-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: none;
+      font-size: var(--fs-xs);
+      color: var(--faint);
+      font-variant-numeric: tabular-nums;
+    }
+    .state-tag {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: var(--fs-xs);
+    }
+    .state-tag.translating { color: var(--accent); background: var(--accent-soft); }
+    .state-tag.error { color: var(--danger); background: var(--danger-soft); }
+    .state-tag.pending { color: var(--muted); background: var(--bg-subtle); }
+
+    .card-content {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px 8px;
+    }
+    .card-body-wrap { position: relative; }
+    .card-body-wrap.clamped .card-body-inner {
+      max-height: 320px;
+      overflow: hidden;
+    }
+    .clamp-fade {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 54px;
+      background: linear-gradient(180deg, transparent, var(--bg-card) 82%);
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 2px;
+    }
+    .card-body-wrap.clamped .clamp-fade { display: flex; }
+    .expand-btn {
+      font-size: var(--fs-xs);
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-2);
+    }
+    .collapse-long-row {
+      display: none;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .card-body-wrap.is-long:not(.clamped) .collapse-long-row { display: flex; }
+
+    .lang-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 5px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+    .lang-bar.zh { color: var(--muted); margin-top: 10px; }
+
+    .text-en {
+      background: var(--bg-en);
+      border-left: 2px solid var(--border-strong);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 7px 10px;
+      color: var(--muted);
+      font-size: var(--reading-size);
+      line-height: 1.64;
+      overflow-wrap: anywhere;
+    }
+    .text-zh {
+      color: var(--text);
+      font-size: var(--reading-size);
+      line-height: 1.72;
+      overflow-wrap: anywhere;
+    }
+
+    /* Markdown typography */
+    .md > :first-child { margin-top: 0; }
+    .md > :last-child { margin-bottom: 0; }
+    .md p { margin: 0.45em 0; }
+    .md h1, .md h2, .md h3, .md h4, .md h5, .md h6 {
+      margin: 0.7em 0 0.35em;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .md h1 { font-size: 1.18em; }
+    .md h2 { font-size: 1.12em; }
+    .md h3 { font-size: 1.05em; }
+    .md h4, .md h5, .md h6 { font-size: 1em; }
+    .md ul, .md ol { margin: 0.45em 0; padding-left: 1.4em; }
+    .md li { margin: 0.22em 0; }
+    .md blockquote {
+      margin: 0.55em 0;
+      padding: 0.2em 0 0.2em 0.8em;
+      border-left: 2.5px solid var(--border-strong);
+      color: var(--muted);
+    }
+    .md hr { border: 0; border-top: 1px solid var(--border); margin: 0.75em 0; }
+    .md code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      background: var(--bg-code);
+      color: var(--text);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+    .md pre {
+      margin: 0.55em 0;
+      padding: 8px 10px;
+      background: var(--bg-pre);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .md pre code {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      font-size: 0.88em;
+      white-space: pre;
+      word-break: normal;
+    }
+    .md a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent-border);
+    }
+    .md a:hover { border-bottom-color: var(--accent); }
+    .md del { color: var(--muted); }
+
+    .skeleton-box {
+      display: grid;
+      gap: 7px;
+      padding: 6px 0 2px;
+    }
+    .skeleton-line {
+      height: 11px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--bg-hover) 25%, var(--bg-active) 50%, var(--bg-hover) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s linear infinite;
+    }
+    .skeleton-line.w-90 { width: 92%; }
+    .skeleton-line.w-75 { width: 76%; }
+    .skeleton-line.w-55 { width: 54%; }
+    .pending-hint {
+      font-size: var(--fs-sm);
+      color: var(--faint);
+      padding: 4px 0 2px;
+    }
+    .error-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: var(--fs-sm);
+      line-height: 1.5;
+    }
+    .error-banner-text { flex: 1; min-width: 0; word-break: break-word; }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .card-actions button {
+      padding: 3px 7px;
+      font-size: var(--fs-xs);
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+    .card-actions button:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text);
+      border-color: transparent;
+    }
+    .card-actions button.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .card-actions button.copied { color: var(--success); }
+
+    /* Empty state */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 42px 20px;
+      color: var(--muted);
+      gap: 10px;
+    }
+    .empty-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--faint);
+    }
+    .empty-title { font-size: var(--fs-base); font-weight: 600; color: var(--text-2); }
+    .empty-desc { font-size: var(--fs-sm); color: var(--muted); max-width: 260px; line-height: 1.6; }
+
+    /* Settings sheet */
+    .settings-view {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateX(14px);
+      pointer-events: none;
+      transition: opacity .16s ease, transform .18s ease;
+    }
+    .settings-view.open {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+    .settings-head {
+      height: 46px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .settings-head .title { font-size: var(--fs-title); }
+    .settings-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 20px;
+    }
+    .settings-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: var(--fs-xs);
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      color: var(--faint);
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+    }
+    .row + .row { border-top: 1px solid var(--border); }
+    .row-info { min-width: 0; }
+    .row label { color: var(--text); font-size: var(--fs-sm); font-weight: 500; display: block; cursor: pointer; }
+    .row .hint { margin-top: 2px; }
+
+    .switch { position: relative; width: 34px; height: 19px; flex: none; }
+    .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
+    .slider { position: absolute; inset: 0; border-radius: 999px; background: var(--border-strong); transition: .18s; cursor: pointer; }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,.2);
+      transition: .18s;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(15px); }
+    .switch input:focus-visible + .slider { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 6px;
+      font-size: var(--fs-xs);
+      border-radius: 5px;
+    }
+    .segmented button:hover:not(:disabled) { color: var(--text); background: transparent; }
+    .segmented button.active {
+      background: var(--bg-card);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: grid; gap: 5px; margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { font-size: var(--fs-sm); color: var(--text-2); font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--bg-subtle);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: var(--fs-sm);
+      outline: none;
+      transition: border-color .15s, background .15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      background: var(--bg-card);
+      border-color: var(--accent);
+    }
+    .field textarea { min-height: 58px; resize: vertical; font-family: var(--mono); font-size: var(--fs-xs); }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap input { padding-right: 34px; }
+    .input-eye {
+      position: absolute;
+      right: 4px;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+    }
+    .hint { font-size: var(--fs-xs); color: var(--faint); line-height: 1.5; }
+    .conn-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: var(--fs-xs);
+      color: var(--muted);
+    }
+    .conn-bar.ok { color: var(--success); background: var(--success-soft); border-color: transparent; font-weight: 600; }
+    .conn-bar.err { color: var(--danger); background: var(--danger-soft); border-color: var(--danger-border); }
+    .note {
+      padding: 8px 10px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--muted);
+      font-size: var(--fs-xs);
+      line-height: 1.55;
+    }
+
+    .settings-foot {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+    }
+    .settings-foot .primary { flex: 1; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translate(-50%, 10px);
+      background: var(--primary-bg);
+      color: var(--primary-text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-md);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s, transform .18s;
+      z-index: 60;
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    *::-webkit-scrollbar { width: 7px; height: 7px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    *::-webkit-scrollbar-thumb:hover { background: var(--faint); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="head">
+      <div class="title-row">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>
+        </div>
+        <div class="brand-meta">
+          <div class="title-line">
+            <span class="title">思维链中文</span>
+            <span class="api-pill" id="apiPill" title="点击打开 API 设置">
+              <span class="dot"></span>
+              <span id="apiLabel">未配置</span>
+            </span>
+          </div>
+        </div>
+        <div class="head-icons">
+          <button class="icon-btn" id="bilingualBtn" title="切换双语对照" aria-pressed="false">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+          </button>
+          <button class="icon-btn" id="settingsBtn" title="插件设置">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+          <button class="icon-btn" id="brainBtn" title="收起右侧边栏">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/><path d="m10 9 3 3-3 3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-picker" id="chatPicker">
+        <label class="chat-label" for="chatChoice"><span class="follow-dot"></span><span id="chatLabelText">聊天</span></label>
+        <select id="chatChoice" disabled><option>正在读取…</option></select>
+      </div>
+
+      <div class="toolbar">
+        <button class="primary" id="translateAll">
+          <svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          <span>翻译全部</span>
+        </button>
+        <button class="refresh-btn" id="refreshBtn" title="刷新会话记录">
+          <svg class="svg-icon sm" id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span>刷新</span>
+        </button>
+        <button class="icon-btn" id="toggleAllBtn" title="全部折叠">
+          <svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+        </button>
+        <button class="filter-pill" id="failedFilterBtn" title="仅显示失败块">
+          <span>失败</span>
+          <span id="failedCount">0</span>
+        </button>
+      </div>
+
+      <div class="status-strip" id="status">
+        <span class="status-dot"></span>
+        <span class="status-text" id="statusText">正在加载…</span>
+        <span class="status-count" id="statusCount"></span>
+        <button class="status-cta" id="statusCta">去配置</button>
+      </div>
+
+      <div class="progress-track" id="progressTrack">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="main" id="main"></div>
+
+    <div class="settings-view" id="settingsView" aria-hidden="true">
+      <div class="settings-head">
+        <button class="ghost" id="settingsBack">
+          <svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>返回</span>
+        </button>
+        <span class="title">插件设置</span>
+      </div>
+
+      <div class="settings-body">
+        <div class="settings-card">
+          <div class="section-title">外观与阅读</div>
+          <div class="field">
+            <label>界面主题</label>
+            <div class="segmented" id="themeGroup" role="radiogroup" aria-label="界面主题">
+              <button type="button" data-theme-val="auto">跟随系统</button>
+              <button type="button" data-theme-val="light">浅色</button>
+              <button type="button" data-theme-val="dark">深色</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="fontSize">思考正文字号</label>
+              <select id="fontSize"></select>
+            </div>
+            <div class="field">
+              <label for="uiFontSize">界面基础字号</label>
+              <select id="uiFontSize"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="section-title">翻译行为</div>
+          <div class="row">
+            <div class="row-info">
+              <label for="autoToggle">自动翻译</label>
+              <div class="hint">检测到新思考块后自动调用接口翻译</div>
+            </div>
+            <span class="switch"><input type="checkbox" id="autoToggle" checked><span class="slider"></span></span>
+          </div>
+          <div class="row">
+            <div class="row-info">
+              <label for="originalToggle">默认显示原文对照</label>
+              <div class="hint">关闭时仍可在单张卡片内按需展开原文</div>
+            </div>
+            <span class="switch"><input type="checkbox" id="originalToggle"><span class="slider"></span></span>
+          </div>
+          <div class="row">
+            <div class="row-info">
+              <label for="termToggle">保护代码与路径术语</label>
+              <div class="hint">翻译前用占位符保护代码块、路径和链接</div>
+            </div>
+            <span class="switch"><input type="checkbox" id="termToggle" checked><span class="slider"></span></span>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="section-title">翻译接口（OpenAI 兼容）</div>
+          <div class="field">
+            <label for="apiKey">API Key</label>
+            <div class="input-wrap">
+              <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..." />
+              <button type="button" class="input-eye" id="toggleKeyVis" title="显示/隐藏 API Key">
+                <svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="hint">仅保存在插件私有存储；保留掩码表示不修改。</div>
+          </div>
+          <div class="field">
+            <label for="model">模型名称</label>
+            <input id="model" type="text" list="modelPresets" spellcheck="false" placeholder="deepseek-chat" />
+            <datalist id="modelPresets">
+              <option value="deepseek-chat">DeepSeek 通用翻译</option>
+              <option value="deepseek-reasoner">DeepSeek 深度推理</option>
+            </datalist>
+            <div class="hint">可下拉选择 DeepSeek 模型，或手动输入任意兼容模型名。</div>
+          </div>
+          <div class="field">
+            <label for="apiBase">接口地址</label>
+            <input id="apiBase" type="text" spellcheck="false" placeholder="https://api.deepseek.com/v1" />
+            <div class="hint">远程接口强制使用 HTTPS，本机回环地址（localhost / 127.0.0.1）可使用 HTTP。</div>
+          </div>
+          <div class="conn-bar" id="connState">未测试连接</div>
+        </div>
+
+        <div class="settings-card">
+          <div class="section-title">会话记录来源</div>
+          <div class="field">
+            <label for="transcriptRoots">额外 transcript 目录（可选）</label>
+            <textarea id="transcriptRoots" spellcheck="false" placeholder="每行一个绝对路径或 ~/ 路径"></textarea>
+            <div class="hint">默认自动跟随当前聊天，并兼容扫描 ~/.claude、~/.codex、~/.local/share/opencode 等目录。</div>
+          </div>
+          <div class="field">
+            <label for="lookbackHours">回看时长（小时）</label>
+            <input id="lookbackHours" type="number" min="1" max="720" />
+          </div>
+        </div>
+
+        <div class="note">隐私说明：仅思考文本会被发送到上方配置的接口；本地会话记录不会持久化到插件存储中。</div>
+      </div>
+
+      <div class="settings-foot">
+        <button id="testConn">测试连接</button>
+        <button class="primary" id="saveSettings">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    ;(function (orca) {
+      const $ = (sel, root = document) => root.querySelector(sel)
+
+      const ICONS = {
+        chev: '<svg class="card-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+        spark: '<svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>',
+        pending: '<svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7.5" stroke-dasharray="3.2 3.2"/></svg>',
+        spin: '<svg class="svg-icon sm spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg>',
+        alert: '<svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
+        copy: '<svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+        check: '<svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+        retry: '<svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
+        lang: '<svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>',
+        chat: '<svg class="svg-icon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        empty: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54"/></svg>'
+      }
+
+      let state = { turns: [], status: { message: '正在加载…' }, settings: {} }
+      let settings = { theme: 'auto', fontSize: 13, uiFontSize: 13, showOriginal: false }
+      let draftTheme = 'auto'
+      let loading = false
+      let failedOnly = false
+
+      const collapsedCards = new Set()
+      const localOriginalCards = new Set()
+      const expandedLongCards = new Set()
+      let lastStructureKey = null
+      let renderedCards = new Map()
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]))
+      }
+
+      function toast(message) {
+        const el = $('#toast')
+        el.textContent = message
+        el.classList.add('show')
+        clearTimeout(el._timer)
+        el._timer = setTimeout(() => el.classList.remove('show'), 2000)
+      }
+
+      async function request(name, input = {}, timeoutMs = 60000) {
+        if (!orca?.host?.call) throw new Error('当前环境不是 Orca 插件面板')
+        const result = await orca.host.call('plugin.request', { name, input, timeoutMs })
+        return result?.output ?? null
+      }
+
+      function applyAppearance(s) {
+        const theme = ['auto', 'light', 'dark'].includes(s?.theme) ? s.theme : 'auto'
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.setProperty('--ui-size', `${Number(s?.uiFontSize) || 13}px`)
+        document.documentElement.style.setProperty('--reading-size', `${Number(s?.fontSize) || 13}px`)
+      }
+
+      function formatTime(value) {
+        if (!value) return ''
+        if (value === '刚刚') return '刚刚'
+        const ts = Date.parse(value)
+        if (!Number.isFinite(ts)) return String(value).slice(0, 12)
+        const diff = Math.max(0, Date.now() - ts)
+        if (diff < 60_000) return '刚刚'
+        if (diff < 3600_000) return `${Math.floor(diff / 60_000)}m 前`
+        const d = new Date(ts)
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+      }
+
+      function cleanTitleText(text) {
+        return String(text || '')
+          .replace(/```[\s\S]*?```/g, ' ')
+          .replace(/`([^`\n]+)`/g, '$1')
+          .replace(/\[([^\]\n]+)\]\([^)\n]+\)/g, '$1')
+          .replace(/^[#>*\-\s]+/, '')
+          .replace(/[*_~]+/g, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+      }
+
+      function cardTitleOf(event) {
+        if (event.state === 'done' && (event.zhHeading || event.zhBody)) {
+          const line = cleanTitleText(event.zhHeading || event.zhBody.split(/[\n。]/)[0])
+          if (line) return line.slice(0, 56)
+        }
+        const preview = cleanTitleText((event.enBody || event.raw || '').split('\n')[0])
+        if (preview) return preview.slice(0, 56)
+        return event.duration > 0 ? `思考了 ${Number(event.duration)}s` : '思考过程'
+      }
+
+      function markdown(source) {
+        const inline = (raw) => {
+          return String(raw || '').split(/(`[^`\n]+`)/).map(part => {
+            if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
+              return `<code>${escapeHtml(part.slice(1, -1))}</code>`
+            }
+            const placeholders = []
+            let safe = escapeHtml(part)
+            safe = safe.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)<>"]+)\)/g, (_, label, url) => {
+              const token = `\u0000L${placeholders.length}\u0000`
+              placeholders.push(`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`)
+              return token
+            })
+            safe = safe
+              .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+              .replace(/~~([^~\n]+)~~/g, '<del>$1</del>')
+              .replace(/(^|[^\w*])\*([^*\n]+)\*(?=[^\w*]|$)/g, '$1<em>$2</em>')
+            return safe.replace(/\u0000L(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)] || '')
+          }).join('')
+        }
+
+        const lines = String(source || '').replace(/\r\n?/g, '\n').split('\n')
+        const out = []
+        let list = ''
+        let paragraph = []
+        let quote = []
+        let fence = ''
+        let code = []
+
+        const flushParagraph = () => {
+          if (paragraph.length) {
+            out.push(`<p>${paragraph.map(inline).join('<br>')}</p>`)
+            paragraph = []
+          }
+        }
+        const flushQuote = () => {
+          if (quote.length) {
+            out.push(`<blockquote>${quote.map(inline).join('<br>')}</blockquote>`)
+            quote = []
+          }
+        }
+        const flushList = () => {
+          if (list) {
+            out.push(`</${list}>`)
+            list = ''
+          }
+        }
+        const flushAll = () => { flushList(); flushQuote(); flushParagraph() }
+
+        for (const line of lines) {
+          const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/)
+          if (fence) {
+            if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) {
+              out.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`)
+              fence = ''
+              code = []
+            } else {
+              code.push(line)
+            }
+            continue
+          }
+          if (marker) { flushAll(); fence = marker[1]; continue }
+
+          if (/^ {0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) {
+            flushAll()
+            out.push('<hr>')
+            continue
+          }
+
+          const item = line.match(/^\s*([-+*]|\d+[.)])\s+(.+)$/)
+          if (item) {
+            flushQuote(); flushParagraph()
+            const tag = /^\d/.test(item[1]) ? 'ol' : 'ul'
+            if (tag !== list) { flushList(); list = tag; out.push(`<${tag}>`) }
+            out.push(`<li>${inline(item[2])}</li>`)
+            continue
+          }
+          if (list) flushList()
+
+          const heading = line.match(/^(#{1,6})\s+(.+)$/)
+          if (heading) {
+            flushAll()
+            const n = heading[1].length
+            out.push(`<h${n}>${inline(heading[2])}</h${n}>`)
+            continue
+          }
+
+          if (/^>\s?/.test(line)) {
+            flushParagraph()
+            quote.push(line.replace(/^>\s?/, ''))
+            continue
+          }
+          if (quote.length) flushQuote()
+
+          if (line.trim()) paragraph.push(line)
+          else flushParagraph()
+        }
+        flushAll()
+        if (fence) out.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`)
+        return out.join('')
+      }
+
+      function renderHeader() {
+        const status = state.status || {}
+        const s = state.settings || {}
+        const total = Number(status.total) || 0
+        const translated = Number(status.translated) || 0
+        const failed = Number(status.failed) || 0
+        const busy = Boolean(status.busy)
+        const needConfig = !s.apiKeySet || Boolean(status.authBlocked)
+
+        // API badge
+        const pill = $('#apiPill')
+        $('#apiLabel').textContent = s.apiKeySet ? (s.model || 'deepseek-chat') : '未配置 Key'
+        pill.className = 'api-pill ' + (status.authBlocked ? 'err' : !s.apiKeySet ? 'warn' : 'ok')
+
+        // Bilingual quick toggle
+        const biBtn = $('#bilingualBtn')
+        biBtn.classList.toggle('active', Boolean(settings.showOriginal))
+        biBtn.setAttribute('aria-pressed', String(Boolean(settings.showOriginal)))
+        biBtn.title = settings.showOriginal ? '当前：双语对照（点击仅看中文）' : '当前：仅看中文（点击开启双语对照）'
+
+        // Chat picker
+        const pickerWrap = $('#chatPicker')
+        const picker = $('#chatChoice')
+        const chats = state.chats || []
+        pickerWrap.classList.toggle('following', Boolean(state.following))
+        $('#chatLabelText').textContent = state.following ? '跟随中' : '聊天'
+        const options = state.following
+          ? chats.map(chat => `<option value="${escapeHtml(chat.id)}">${escapeHtml(chat.title)}</option>`).join('')
+          : chats.map(chat => `<option value="${escapeHtml(chat.id)}">${escapeHtml(chat.title)} · ${formatTime(new Date(chat.updatedAt).toISOString())}</option>`).join('')
+        const html = `<option value="" disabled>${state.following ? '请切换到聊天标签' : chats.length ? '请选择聊天' : '暂无聊天'}</option>` + options
+        if (picker._options !== html) { picker.innerHTML = html; picker._options = html }
+        picker.value = state.selectedChatId || ''
+        picker.disabled = Boolean(state.following) || !chats.length
+
+        // Buttons & filters
+        $('#translateAll').disabled = !state.selectedChatId || !total
+        const filterBtn = $('#failedFilterBtn')
+        if (failed === 0 && failedOnly) failedOnly = false
+        filterBtn.classList.toggle('visible', failed > 0)
+        filterBtn.classList.toggle('active', failedOnly)
+        $('#failedCount').textContent = String(failed)
+
+        // Status strip
+        const strip = $('#status')
+        const cls = busy ? 'busy' : (status.authBlocked || failed > 0) ? 'err' : (needConfig || status.rateLimited) ? 'warn' : (total > 0 && translated === total) ? 'ok' : ''
+        strip.className = 'status-strip ' + cls
+        $('#statusText').textContent = status.message || '就绪'
+        $('#statusCount').textContent = busy && total > 0 ? `${translated}/${total}` : ''
+        $('#statusCta').classList.toggle('visible', needConfig)
+
+        // Progress bar
+        const track = $('#progressTrack')
+        const bar = $('#progressBar')
+        const showProgress = total > 0 && (busy || translated < total)
+        track.classList.toggle('active', showProgress)
+        track.classList.toggle('busy', busy)
+        bar.style.width = total > 0 ? `${Math.max(busy ? 8 : 0, Math.round((translated / total) * 100))}%` : '0%'
+      }
+
+      function cardSignature(event, showOrig) {
+        return JSON.stringify([
+          event.state || 'pending',
+          event.zhHeading || '',
+          event.zhBody || '',
+          event.enBody || event.raw || '',
+          event.duration || 0,
+          event.time || '',
+          showOrig ? 1 : 0,
+          settings.apiKeySet ? 1 : 0
+        ])
+      }
+
+      function cardInnerHtml(event) {
+        const original = event.enBody || event.raw || ''
+        const isDone = event.state === 'done' && Boolean(event.zhBody)
+        const isTranslating = event.state === 'translating'
+        const isError = event.state === 'error'
+        const localOrig = localOriginalCards.has(event.id)
+        const showOriginal = Boolean(settings.showOriginal) || localOrig || !isDone
+        const title = cardTitleOf(event)
+        const durationText = event.duration > 0 ? `${Number(event.duration)}s` : ''
+        const timeText = formatTime(event.time)
+
+        const stateIcon = isTranslating ? ICONS.spin : isError ? ICONS.alert : isDone ? ICONS.spark : ICONS.pending
+        const stateTag = isTranslating
+          ? '<span class="state-tag translating">翻译中</span>'
+          : isError
+            ? '<span class="state-tag error">失败</span>'
+            : !isDone && settings.apiKeySet
+              ? '<span class="state-tag pending">待译</span>'
+              : ''
+
+        let zhSection = ''
+        if (isDone) {
+          zhSection = `
+            ${showOriginal ? '<div class="lang-bar zh">ZH · 中文译文</div>' : ''}
+            <div class="text-zh md">${markdown(event.zhBody)}</div>`
+        } else if (isTranslating) {
+          zhSection = `
+            <div class="lang-bar zh">ZH · 正在翻译…</div>
+            <div class="skeleton-box" aria-label="正在翻译">
+              <div class="skeleton-line w-90"></div>
+              <div class="skeleton-line w-75"></div>
+              <div class="skeleton-line w-55"></div>
+            </div>`
+        } else if (isError) {
+          zhSection = `
+            <div class="error-banner">
+              <div class="error-banner-text">翻译失败：${escapeHtml(event.zhBody || '未知错误')}</div>
+              <button data-act="retry" data-id="${escapeHtml(event.id)}">重试</button>
+            </div>`
+        } else if (settings.apiKeySet) {
+          zhSection = `<div class="pending-hint">等待翻译…</div>`
+        }
+
+        const isExpandedLong = expandedLongCards.has(event.id)
+        return `
+          <summary>
+            ${ICONS.chev}
+            <span class="card-state-ico" aria-hidden="true">${stateIcon}</span>
+            <span class="card-title" title="${escapeHtml(title)}">${escapeHtml(title)}</span>
+            <span class="card-meta">
+              ${durationText ? `<span>${durationText}</span>` : ''}
+              ${timeText ? `<span>${escapeHtml(timeText)}</span>` : ''}
+              ${stateTag}
+            </span>
+          </summary>
+          <div class="card-content">
+            <div class="card-body-wrap ${isExpandedLong ? 'user-expanded' : ''}">
+              <div class="card-body-inner">
+                ${showOriginal ? `<div class="lang-bar">EN · 原文</div><div class="text-en md">${markdown(original)}</div>` : ''}
+                ${zhSection}
+              </div>
+              <div class="clamp-fade">
+                <button type="button" class="expand-btn" data-act="expand-long" data-id="${escapeHtml(event.id)}">展开全文</button>
+              </div>
+              <div class="collapse-long-row">
+                <button type="button" class="expand-btn" data-act="collapse-long" data-id="${escapeHtml(event.id)}">收起长文</button>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button type="button" data-act="copy" data-id="${escapeHtml(event.id)}" ${isDone ? '' : 'disabled'}>
+                ${ICONS.copy}<span>复制中文</span>
+              </button>
+              ${isDone && !settings.showOriginal ? `
+                <button type="button" class="${localOrig ? 'active' : ''}" data-act="toggle-orig" data-id="${escapeHtml(event.id)}">
+                  ${ICONS.lang}<span>${localOrig ? '隐藏原文' : '原文'}</span>
+                </button>` : ''}
+              <button type="button" data-act="retry" data-id="${escapeHtml(event.id)}" ${isTranslating ? 'disabled' : ''}>
+                ${ICONS.retry}<span>重新翻译</span>
+              </button>
+            </div>
+          </div>`
+      }
+
+      function applyCardOverflow(cardEl) {
+        const wrap = cardEl?.querySelector('.card-body-wrap')
+        const inner = cardEl?.querySelector('.card-body-inner')
+        if (!wrap || !inner) return
+        const id = cardEl.dataset.card
+        const isLong = inner.scrollHeight > 360
+        wrap.classList.toggle('is-long', isLong)
+        wrap.classList.toggle('clamped', isLong && !expandedLongCards.has(id))
+      }
+
+      function updateToggleAllIcon(visibleIds) {
+        const btn = $('#toggleAllBtn')
+        const hasVisible = visibleIds.length > 0
+        btn.disabled = !hasVisible
+        const allCollapsed = hasVisible && visibleIds.every(id => collapsedCards.has(id))
+        btn.title = allCollapsed ? '全部展开' : '全部折叠'
+        btn.dataset.mode = allCollapsed ? 'expand' : 'collapse'
+      }
+
+      function renderEmpty(main) {
+        let title = '暂无可读取的思考块'
+        let desc = '启动一个 coding agent 或切换包含思考过程的对话后，这里会自动同步。'
+        let cta = ''
+
+        if (failedOnly) {
+          title = '没有失败的思考块'
+          desc = '所有思考块均已翻译或正在等待翻译。'
+          cta = '<button type="button" id="clearFilterCta">显示全部思考块</button>'
+        } else if (state.following && !state.selectedChatId) {
+          title = '请切换到聊天标签'
+          desc = '当前正在自动跟随 Orca 聚焦的聊天标签，切回聊天后会自动显示思维链。'
+        } else if (!state.following && (state.chats || []).length && !state.selectedChatId) {
+          title = '请选择一个聊天'
+          desc = '在上方聊天下拉框中选择会话后，将自动加载其思考过程。'
+        } else if (!state.settings?.apiKeySet) {
+          title = '尚未配置翻译 API'
+          desc = '先配置 DeepSeek 或兼容接口的 API Key，即可自动将英文思考链翻译为中文。'
+          cta = '<button type="button" class="primary" id="emptyConfigCta">配置 API Key</button>'
+        }
+
+        main.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">${ICONS.empty}</div>
+            <div class="empty-title">${title}</div>
+            <div class="empty-desc">${desc}</div>
+            ${cta}
+          </div>`
+      }
+
+      function renderMain() {
+        const main = $('#main')
+        const rawTurns = (state.turns || []).map(turn => ({
+          ...turn,
+          events: (turn.events || []).filter(e => e.kind === 'reasoning' && (!failedOnly || e.state === 'error'))
+        })).filter(turn => turn.events.length > 0)
+
+        const visibleEvents = rawTurns.flatMap(turn => turn.events)
+        updateToggleAllIcon(visibleEvents.map(e => e.id))
+
+        if (!visibleEvents.length) {
+          const emptyKey = `empty:${failedOnly ? 1 : 0}:${state.following ? 1 : 0}:${state.selectedChatId ? 1 : 0}:${(state.chats || []).length ? 1 : 0}:${state.settings?.apiKeySet ? 1 : 0}`
+          if (lastStructureKey !== emptyKey) {
+            renderEmpty(main)
+            lastStructureKey = emptyKey
+            renderedCards.clear()
+          }
+          return
+        }
+
+        const showTurnHeaders = rawTurns.some(t => t.prompt && t.prompt !== '当前会话')
+        const structureKey = JSON.stringify([
+          showTurnHeaders ? 1 : 0,
+          rawTurns.map(t => [t.id, showTurnHeaders ? (t.prompt || '') : '', t.events.map(e => e.id)])
+        ])
+
+        if (structureKey !== lastStructureKey) {
+          const nextMap = new Map()
+          main.innerHTML = rawTurns.map(turn => {
+            const promptText = cleanTitleText(turn.prompt || '')
+            const header = showTurnHeaders && promptText
+              ? `<div class="turn-sep" data-turn-toggle="${escapeHtml(turn.id)}" title="${escapeHtml(turn.prompt || '')}">
+                  ${ICONS.chat}
+                  <span class="turn-prompt">${escapeHtml(promptText)}</span>
+                  <span class="turn-badge">${turn.events.length}</span>
+                </div>`
+              : ''
+            const cardsHtml = turn.events.map(event => {
+              const showOrig = Boolean(settings.showOriginal) || localOriginalCards.has(event.id) || event.state !== 'done' || !event.zhBody
+              nextMap.set(event.id, cardSignature(event, showOrig))
+              const open = !collapsedCards.has(event.id)
+              return `<details class="card state-${escapeHtml(event.state || 'pending')}" data-card="${escapeHtml(event.id)}" ${open ? 'open' : ''}>${cardInnerHtml(event)}</details>`
+            }).join('')
+            return `<section class="turn-block" data-turn="${escapeHtml(turn.id)}">${header}${cardsHtml}</section>`
+          }).join('')
+          lastStructureKey = structureKey
+          renderedCards = nextMap
+          main.querySelectorAll('details.card[open]').forEach(applyCardOverflow)
+          return
+        }
+
+        // Incremental card-level patching: untouched cards keep DOM & text selection intact
+        for (const event of visibleEvents) {
+          const showOrig = Boolean(settings.showOriginal) || localOriginalCards.has(event.id) || event.state !== 'done' || !event.zhBody
+          const sig = cardSignature(event, showOrig)
+          if (renderedCards.get(event.id) === sig) continue
+          const cardEl = main.querySelector(`details.card[data-card="${CSS.escape(event.id)}"]`)
+          if (!cardEl) continue
+          cardEl.className = `card state-${event.state || 'pending'}`
+          cardEl.innerHTML = cardInnerHtml(event)
+          renderedCards.set(event.id, sig)
+          if (cardEl.open) applyCardOverflow(cardEl)
+        }
+      }
+
+      function render() {
+        applyAppearance(settings)
+        renderHeader()
+        renderMain()
+      }
+
+      async function load() {
+        if (loading) return
+        loading = true
+        try {
+          const next = await request('getState')
+          if (next) {
+            state = next
+            if (!$('#settingsView').classList.contains('open')) {
+              settings = { ...settings, ...(state.settings || {}) }
+            }
+            render()
+          }
+        } catch (error) {
+          $('#statusText').textContent = error?.message || String(error)
+          $('#status').className = 'status-strip err'
+        } finally {
+          loading = false
+        }
+      }
+
+      // Event delegation for main list (survives partial updates cleanly)
+      const mainEl = $('#main')
+      mainEl.addEventListener('toggle', (e) => {
+        const card = e.target
+        if (!card?.matches?.('details.card')) return
+        const id = card.dataset.card
+        if (card.open) {
+          collapsedCards.delete(id)
+          applyCardOverflow(card)
+        } else {
+          collapsedCards.add(id)
+        }
+        const ids = Array.from(mainEl.querySelectorAll('details.card'), el => el.dataset.card)
+        updateToggleAllIcon(ids)
+      }, true)
+
+      mainEl.addEventListener('click', async (e) => {
+        if (e.target.closest('#emptyConfigCta')) { openSettings(); return }
+        if (e.target.closest('#clearFilterCta')) { failedOnly = false; render(); return }
+
+        const turnToggle = e.target.closest('[data-turn-toggle]')
+        if (turnToggle) {
+          const block = turnToggle.closest('.turn-block')
+          const cards = Array.from(block?.querySelectorAll('details.card') || [])
+          const shouldOpen = cards.some(c => !c.open)
+          for (const card of cards) {
+            card.open = shouldOpen
+            if (shouldOpen) { collapsedCards.delete(card.dataset.card); applyCardOverflow(card) }
+            else collapsedCards.add(card.dataset.card)
+          }
+          return
+        }
+
+        const btn = e.target.closest('button[data-act]')
+        if (!btn) return
+        const act = btn.dataset.act
+        const id = btn.dataset.id
+        const card = btn.closest('details.card')
+
+        if (act === 'copy') {
+          const text = card?.querySelector('.text-zh')?.innerText || ''
+          try {
+            await navigator.clipboard.writeText(text)
+            btn.classList.add('copied')
+            btn.innerHTML = `${ICONS.check}<span>已复制</span>`
+            setTimeout(() => {
+              if (btn.isConnected) {
+                btn.classList.remove('copied')
+                btn.innerHTML = `${ICONS.copy}<span>复制中文</span>`
+              }
+            }, 1500)
+          } catch {
+            toast('复制失败')
+          }
+        } else if (act === 'toggle-orig') {
+          if (localOriginalCards.has(id)) localOriginalCards.delete(id)
+          else localOriginalCards.add(id)
+          renderMain()
+        } else if (act === 'expand-long') {
+          expandedLongCards.add(id)
+          applyCardOverflow(card)
+        } else if (act === 'collapse-long') {
+          expandedLongCards.delete(id)
+          applyCardOverflow(card)
+        } else if (act === 'retry') {
+          toast('正在重新翻译…')
+          try {
+            const next = await request('retryBlock', { id })
+            if (next) state = next
+            render()
+          } catch (err) {
+            toast(err.message)
+          }
+        }
+      })
+
+      // Settings form setup
+      for (const id of ['fontSize', 'uiFontSize']) {
+        for (let size = 13; size <= 18; size++) $('#' + id).add(new Option(`${size} px`, String(size)))
+      }
+
+      function setThemeButtons(val) {
+        draftTheme = ['auto', 'light', 'dark'].includes(val) ? val : 'auto'
+        document.querySelectorAll('#themeGroup button').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.themeVal === draftTheme)
+        })
+      }
+
+      function fillSettingsForm(s) {
+        setThemeButtons(s.theme || 'auto')
+        $('#uiFontSize').value = String(s.uiFontSize || 13)
+        $('#fontSize').value = String(s.fontSize || 13)
+        $('#autoToggle').checked = s.autoTranslate !== false
+        $('#originalToggle').checked = Boolean(s.showOriginal)
+        $('#termToggle').checked = s.termProtection !== false
+        $('#apiKey').value = s.apiKey || ''
+        $('#apiKey').type = 'password'
+        $('#model').value = s.model || 'deepseek-chat'
+        $('#apiBase').value = s.apiBase || 'https://api.deepseek.com/v1'
+        $('#transcriptRoots').value = s.transcriptRoots || ''
+        $('#lookbackHours').value = s.lookbackHours || 24
+        const conn = $('#connState')
+        conn.textContent = s.apiKeySet ? '已配置 API Key · 尚未测试连接' : '尚未配置 API Key'
+        conn.className = 'conn-bar'
+      }
+
+      function previewAppearance() {
+        applyAppearance({
+          theme: draftTheme,
+          fontSize: Number($('#fontSize').value) || 13,
+          uiFontSize: Number($('#uiFontSize').value) || 13
+        })
+      }
+
+      async function openSettings() {
+        try {
+          settings = await request('getSettings') || settings
+          fillSettingsForm(settings)
+        } catch {
+          fillSettingsForm(settings)
+        }
+        const view = $('#settingsView')
+        view.classList.add('open')
+        view.setAttribute('aria-hidden', 'false')
+      }
+
+      function closeSettings(revert = true) {
+        const view = $('#settingsView')
+        view.classList.remove('open')
+        view.setAttribute('aria-hidden', 'true')
+        if (revert) applyAppearance(settings)
+      }
+
+      // Header & settings bindings
+      $('#apiPill').addEventListener('click', openSettings)
+      $('#statusCta').addEventListener('click', openSettings)
+      $('#settingsBtn').addEventListener('click', openSettings)
+      $('#settingsBack').addEventListener('click', () => closeSettings(true))
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && $('#settingsView').classList.contains('open')) closeSettings(true)
+      })
+
+      $('#brainBtn').addEventListener('click', async () => {
+        try { await request('togglePanel', {}, 10000) } catch (e) { toast(e.message) }
+      })
+
+      $('#bilingualBtn').addEventListener('click', async () => {
+        const nextVal = !settings.showOriginal
+        settings = { ...settings, showOriginal: nextVal }
+        render()
+        try {
+          const saved = await request('saveSettings', { showOriginal: nextVal })
+          if (saved) settings = { ...settings, ...saved }
+          toast(nextVal ? '已开启双语对照' : '已切换为仅看中文')
+        } catch (e) {
+          toast(e.message)
+        }
+      })
+
+      $('#toggleAllBtn').addEventListener('click', () => {
+        const cards = Array.from(mainEl.querySelectorAll('details.card'))
+        if (!cards.length) return
+        const expand = $('#toggleAllBtn').dataset.mode === 'expand'
+        for (const card of cards) {
+          card.open = expand
+          if (expand) { collapsedCards.delete(card.dataset.card); applyCardOverflow(card) }
+          else collapsedCards.add(card.dataset.card)
+        }
+        updateToggleAllIcon(cards.map(c => c.dataset.card))
+      })
+
+      $('#failedFilterBtn').addEventListener('click', () => {
+        failedOnly = !failedOnly
+        render()
+      })
+
+      $('#chatChoice').addEventListener('change', async (event) => {
+        const id = event.target.value
+        try {
+          state = await request('selectChat', { id }) || state
+          collapsedCards.clear()
+          render()
+        } catch (error) {
+          toast(error.message)
+          await load()
+        }
+      })
+
+      $('#refreshBtn').addEventListener('click', async () => {
+        const icon = $('#refreshIcon')
+        icon.classList.add('spin')
+        try {
+          state = await request('refresh') || state
+          render()
+          toast('已刷新')
+        } catch (e) {
+          toast(e.message)
+        } finally {
+          icon.classList.remove('spin')
+        }
+      })
+
+      $('#translateAll').addEventListener('click', async () => {
+        toast('开始翻译全部…')
+        try {
+          state = await request('translateAll') || state
+          render()
+        } catch (e) {
+          toast(e.message)
+        }
+      })
+
+      $('#themeGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-theme-val]')
+        if (!btn) return
+        setThemeButtons(btn.dataset.themeVal)
+        previewAppearance()
+      })
+      $('#fontSize').addEventListener('change', previewAppearance)
+      $('#uiFontSize').addEventListener('change', previewAppearance)
+
+      $('#toggleKeyVis').addEventListener('click', () => {
+        const input = $('#apiKey')
+        input.type = input.type === 'password' ? 'text' : 'password'
+      })
+
+      $('#testConn').addEventListener('click', async () => {
+        const el = $('#connState')
+        const btn = $('#testConn')
+        btn.disabled = true
+        el.textContent = '正在测试连接…'
+        el.className = 'conn-bar'
+        try {
+          const result = await request('testConnection', {
+            apiKey: $('#apiKey').value,
+            model: $('#model').value.trim() || 'deepseek-chat',
+            apiBase: $('#apiBase').value
+          }, 65000)
+          if (result?.ok) {
+            el.textContent = '连接成功，接口响应正常'
+            el.className = 'conn-bar ok'
+          } else {
+            el.textContent = `连接失败：${result?.error || '未知错误'}`
+            el.className = 'conn-bar err'
+          }
+        } catch (e) {
+          el.textContent = `连接失败：${e.message}`
+          el.className = 'conn-bar err'
+        } finally {
+          btn.disabled = false
+        }
+      })
+
+      $('#saveSettings').addEventListener('click', async () => {
+        try {
+          const saved = await request('saveSettings', {
+            theme: draftTheme,
+            apiKey: $('#apiKey').value,
+            model: $('#model').value.trim() || 'deepseek-chat',
+            apiBase: $('#apiBase').value,
+            transcriptRoots: $('#transcriptRoots').value,
+            lookbackHours: Number($('#lookbackHours').value) || 24,
+            fontSize: Number($('#fontSize').value) || 13,
+            uiFontSize: Number($('#uiFontSize').value) || 13,
+            autoTranslate: $('#autoToggle').checked,
+            showOriginal: $('#originalToggle').checked,
+            termProtection: $('#termToggle').checked
+          })
+          if (saved) settings = { ...settings, ...saved }
+          toast('设置已保存')
+          closeSettings(false)
+          await load()
+        } catch (e) {
+          toast(e.message)
+        }
+      })
+
+      if (orca?.host?.call && orca.on) {
+        Promise.all([
+          orca.host.call('events.subscribe', { event: 'agent.status.changed' }).catch(() => {}),
+          orca.host.call('events.subscribe', { event: 'workspace.changed' }).catch(() => {})
+        ]).then(() => {
+          orca.on('agent.status.changed', () => setTimeout(load, 500))
+          orca.on('workspace.changed', () => setTimeout(load, 500))
+        })
+      }
+      setInterval(load, 2500)
+      load()
+    })(typeof orca !== 'undefined' ? orca : window.orca)
+  </script>
+</body>
+</html>
