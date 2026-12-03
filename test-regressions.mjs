@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import activate, { deactivate } from './main.mjs'
 import { readRecentTranscripts } from './lib/transcript.mjs'
-import { protectText, restoreText, splitForTranslation, translateReasoning, testConnection, validateApiBase } from './lib/translator.mjs'
+import { protectText, restoreText, normalizePlaceholders, splitForTranslation, translateReasoning, testConnection, validateApiBase } from './lib/translator.mjs'
 
 async function logs(t) {
   const root = await mkdtemp(join(tmpdir(), 'cot-zh-test-'))
@@ -302,5 +302,18 @@ test('reasoning-only mode orders newest reasoning blocks first and keeps latest 
   assert.deepEqual(turns[0].events.map(e => e.raw), ['t2-3', 't2-2'])
   assert.deepEqual(turns[1].events.map(e => e.raw), ['t1-2', 't1-1'])
 })
+
+test('normalizePlaceholders recovers common bracket variants without rewriting literals or hiding missing tokens', async t => {
+  const source = 'Check `orca`, `orca-plugin.json`, `LICENSE` and `orca-plugin`.'
+  t.mock.method(globalThis, 'fetch', async () => success('检查 《P0》、<P1>、【P2】 和 ⟪ p3 》 。'))
+  const { zhBody } = await translateReasoning({ text: source, settings: {} })
+  assert.equal(zhBody, '检查 `orca`、`orca-plugin.json`、`LICENSE` 和 `orca-plugin` 。')
+
+  assert.equal(normalizePlaceholders('保留 <P0> 与 《P0》', 'Keep <P0> and ⟪P0⟫'), '保留 <P0> 与 ⟪P0⟫')
+
+  t.mock.method(globalThis, 'fetch', async () => success('检查 《P0》 和 <P1>。'))
+  await assert.rejects(translateReasoning({ text: source, settings: {} }), /占位符/)
+})
+
 
 
