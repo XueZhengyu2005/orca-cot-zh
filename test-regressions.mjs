@@ -338,11 +338,18 @@ test('openNativeChats resolves worktree-prefixed and path-matched workspace IDs 
   journal.exec('CREATE TABLE journal_chat_state (session_id TEXT, workspace_id TEXT, epoch TEXT)')
   journal.exec('CREATE TABLE journal_items (session_id TEXT, epoch TEXT, item_id TEXT, turn_item_id TEXT, kind TEXT, message_role TEXT, hidden INTEGER, root INTEGER, ordinal INTEGER, payload_json TEXT)')
   journal.prepare('INSERT INTO journal_chat_state VALUES (?, ?, ?)').run('chat-1', wid, 'ep1')
-  const addReasoning = (itemId, ordinal, text) => journal.prepare('INSERT INTO journal_items VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
-    'chat-1', 'ep1', itemId, 'turn-1', 'message', 'reasoning', 0, 1, ordinal, JSON.stringify({ body: { blocks: [{ type: 'text', text }] } })
+  const addUser = (itemId, ordinal, blocks) => journal.prepare('INSERT INTO journal_items VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
+    'chat-1', 'ep1', itemId, null, 'message', 'user', 0, 1, ordinal, JSON.stringify({ body: { blocks } })
   )
-  addReasoning('i1', 1, 'older')
-  addReasoning('i2', 2, 'newer')
+  const addReasoning = (itemId, ordinal, text, turnId = 'turn-1') => journal.prepare('INSERT INTO journal_items VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
+    'chat-1', 'ep1', itemId, turnId, 'message', 'reasoning', 0, 1, ordinal, JSON.stringify({ observedAt: 1_700_000_001_000, body: { completedAt: 1_700_000_005_000, blocks: [{ type: 'text', text }] } })
+  )
+  addUser('u1', 1, [{ type: 'text', text: '[Image #1] 第一问' }, { type: 'image-ref', path: 'a.png' }])
+  addReasoning('i1', 2, 'older', 'turn-1')
+  addReasoning('i2', 3, 'newer', 'turn-1')
+  addUser('u-empty', 4, [{ type: 'text', text: '无思考的提问' }])
+  addUser('u2', 5, [{ type: 'text', text: '第二问<system-reminder>x</system-reminder>' }])
+  addReasoning('i3', 6, 'latest', 'turn-2')
   journal.close()
 
   const nc = await openNativeChats(dataDir)
@@ -352,11 +359,35 @@ test('openNativeChats resolves worktree-prefixed and path-matched workspace IDs 
       const focus = nc.focus(idArg, pathArg)
       assert.equal(focus?.id, 'chat-1')
       const turns = nc.turns(idArg, 'chat-1', pathArg)
-      assert.deepEqual(turns[0].events.map(e => e.raw), ['newer', 'older'])
+      assert.deepEqual(turns.map(turn => turn.prompt), ['第二问', '[图片] 第一问'])
+      assert.deepEqual(turns[0].events.map(e => e.raw), ['latest'])
+      assert.equal(turns[0].events[0].duration, 4)
+      assert.deepEqual(turns[1].events.map(e => e.raw), ['newer', 'older'])
     }
   } finally {
     nc.close()
   }
+})
+
+test('latest turn defaults to expanded while older turns collapse unless manually toggled', async t => {
+  let incoming = [
+    { id: 't2', prompt: 'Question 2', events: [{ kind: 'reasoning', id: 'r2', raw: 'two' }] },
+    { id: 't1', prompt: 'Question 1', events: [{ kind: 'reasoning', id: 'r1', raw: 'one' }] }
+  ]
+  const { api } = await worker(t, 1, async ({ onChat }) => {
+    onChat({ id: 'only', title: 'test', updatedAt: 1 })
+    return incoming
+  })
+  let state = await api.refresh()
+  assert.deepEqual(state.turns.map(turn => [turn.id, turn.collapsed]), [['t2', false], ['t1', true]])
+
+  await api.setCollapsed({ id: 't1', collapsed: false })
+  state = await api.refresh()
+  assert.deepEqual(state.turns.map(turn => [turn.id, turn.collapsed]), [['t2', false], ['t1', false]])
+
+  incoming = [{ id: 't3', prompt: 'Question 3', events: [{ kind: 'reasoning', id: 'r3', raw: 'three' }] }, ...incoming]
+  state = await api.refresh()
+  assert.deepEqual(state.turns.map(turn => [turn.id, turn.collapsed]), [['t3', false], ['t2', true], ['t1', false]])
 })
 
 

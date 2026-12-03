@@ -391,38 +391,94 @@
       padding: 10px 12px 18px;
       scroll-behavior: smooth;
     }
-    .turn-block + .turn-block { margin-top: 14px; }
-    .turn-sep {
+    .turn-group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--bg-subtle);
+      box-shadow: var(--shadow-sm);
+      transition: border-color .18s;
+    }
+    .turn-group + .turn-group { margin-top: 10px; }
+    .turn-group.latest:not(.collapsed) { border-color: var(--accent-border); }
+
+    .turn-head {
+      position: sticky;
+      top: -10px;
+      z-index: 6;
       display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 0 0 7px;
-      padding: 4px 6px;
-      border-radius: var(--radius-sm);
-      color: var(--muted);
-      font-size: var(--fs-xs);
+      align-items: flex-start;
+      gap: 7px;
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
       cursor: pointer;
       user-select: none;
-      transition: background .15s, color .15s;
+      transition: background .15s;
     }
-    .turn-sep:hover { background: var(--bg-hover); color: var(--text-2); }
+    .turn-group.collapsed .turn-head {
+      align-items: center;
+      border-radius: var(--radius-lg);
+      border-bottom-color: transparent;
+    }
+    .turn-head:hover { background: var(--bg-hover); }
+    .turn-head .card-chev { margin-top: 2px; transform: rotate(90deg); color: var(--muted); }
+    .turn-group.collapsed .turn-head .card-chev { margin-top: 0; transform: rotate(0deg); color: var(--faint); }
+
+    .turn-ico {
+      width: 15px;
+      height: 15px;
+      margin-top: 2px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+    .turn-group.collapsed .turn-ico { margin-top: 0; }
+    .turn-group.latest .turn-ico { color: var(--accent); }
+
     .turn-prompt {
       flex: 1;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-size: var(--fs-sm);
       font-weight: 600;
+      line-height: 1.42;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
     }
+    .turn-group.collapsed .turn-prompt {
+      display: block;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: var(--text-2);
+    }
+    .turn-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: none;
+      margin-top: 1px;
+    }
+    .turn-group.collapsed .turn-meta { margin-top: 0; }
+    .turn-status-slot { display: inline-flex; align-items: center; color: var(--accent); }
+    .turn-err-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--danger); display: inline-block; }
     .turn-badge {
       flex: none;
+      font-size: var(--fs-xs);
       font-variant-numeric: tabular-nums;
       padding: 1px 6px;
       border-radius: 999px;
-      background: var(--bg-subtle);
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      color: var(--faint);
+      color: var(--muted);
     }
+    .turn-body { padding: 8px; }
+    .turn-group.collapsed .turn-body { display: none; }
 
     .card {
       background: var(--bg-card);
@@ -1437,13 +1493,19 @@
         wrap.classList.toggle('clamped', isLong && !expandedLongCards.has(id))
       }
 
-      function updateToggleAllIcon(visibleIds) {
+      function updateToggleAllIcon(turns) {
         const btn = $('#toggleAllBtn')
-        const hasVisible = visibleIds.length > 0
-        btn.disabled = !hasVisible
-        const allCollapsed = hasVisible && visibleIds.every(id => collapsedCards.has(id))
-        btn.title = allCollapsed ? '全部展开' : '全部折叠'
-        btn.dataset.mode = allCollapsed ? 'expand' : 'collapse'
+        const hasTurns = turns.length > 0
+        btn.disabled = !hasTurns
+        const anyCollapsed = hasTurns && turns.some(t => !failedOnly && Boolean(t.collapsed))
+        btn.title = anyCollapsed ? '展开全部提问轮次' : '折叠全部提问轮次'
+        btn.dataset.mode = anyCollapsed ? 'expand' : 'collapse'
+      }
+
+      function turnStatusHtml(events) {
+        if (events.some(e => e.state === 'translating')) return ICONS.spin
+        if (events.some(e => e.state === 'error')) return '<span class="turn-err-dot" title="含翻译失败块"></span>'
+        return ''
       }
 
       function renderEmpty(main) {
@@ -1484,7 +1546,7 @@
         })).filter(turn => turn.events.length > 0)
 
         const visibleEvents = rawTurns.flatMap(turn => turn.events)
-        updateToggleAllIcon(visibleEvents.map(e => e.id))
+        updateToggleAllIcon(rawTurns)
 
         if (!visibleEvents.length) {
           const emptyKey = `empty:${failedOnly ? 1 : 0}:${state.following ? 1 : 0}:${state.selectedChatId ? 1 : 0}:${(state.chats || []).length ? 1 : 0}:${state.settings?.apiKeySet ? 1 : 0}`
@@ -1496,38 +1558,58 @@
           return
         }
 
-        const showTurnHeaders = rawTurns.some(t => t.prompt && t.prompt !== '当前会话')
-        const structureKey = JSON.stringify([
-          showTurnHeaders ? 1 : 0,
-          rawTurns.map(t => [t.id, showTurnHeaders ? (t.prompt || '') : '', t.events.map(e => e.id)])
-        ])
+        const structureKey = JSON.stringify(
+          rawTurns.map(t => [t.id, t.prompt || '', t.events.map(e => e.id)])
+        )
 
         if (structureKey !== lastStructureKey) {
           const nextMap = new Map()
-          main.innerHTML = rawTurns.map(turn => {
-            const promptText = cleanTitleText(turn.prompt || '')
-            const header = showTurnHeaders && promptText
-              ? `<div class="turn-sep" data-turn-toggle="${escapeHtml(turn.id)}" title="${escapeHtml(turn.prompt || '')}">
-                  ${ICONS.chat}
-                  <span class="turn-prompt">${escapeHtml(promptText)}</span>
-                  <span class="turn-badge">${turn.events.length}</span>
-                </div>`
-              : ''
+          main.innerHTML = rawTurns.map((turn, turnIndex) => {
+            const promptText = String(turn.prompt || '').replace(/\s+/g, ' ').trim() || '当前会话'
+            const isCollapsed = failedOnly ? false : Boolean(turn.collapsed)
+            const statusHtml = turnStatusHtml(turn.events)
             const cardsHtml = turn.events.map(event => {
               const showOrig = Boolean(settings.showOriginal) || localOriginalCards.has(event.id) || event.state !== 'done' || !event.zhBody
               nextMap.set(event.id, cardSignature(event, showOrig))
               const open = !collapsedCards.has(event.id)
               return `<details class="card state-${escapeHtml(event.state || 'pending')}" data-card="${escapeHtml(event.id)}" ${open ? 'open' : ''}>${cardInnerHtml(event)}</details>`
             }).join('')
-            return `<section class="turn-block" data-turn="${escapeHtml(turn.id)}">${header}${cardsHtml}</section>`
+            return `
+              <section class="turn-group ${turnIndex === 0 ? 'latest' : ''} ${isCollapsed ? 'collapsed' : ''}" data-turn="${escapeHtml(turn.id)}">
+                <div class="turn-head" data-turn-toggle="${escapeHtml(turn.id)}" title="${escapeHtml(turn.prompt || promptText)}">
+                  ${ICONS.chev}
+                  <span class="turn-ico" aria-hidden="true">${ICONS.chat}</span>
+                  <span class="turn-prompt">${escapeHtml(promptText)}</span>
+                  <span class="turn-meta">
+                    <span class="turn-status-slot">${statusHtml}</span>
+                    <span class="turn-badge">${turn.events.length} 块</span>
+                  </span>
+                </div>
+                <div class="turn-body">${cardsHtml}</div>
+              </section>`
           }).join('')
           lastStructureKey = structureKey
           renderedCards = nextMap
-          main.querySelectorAll('details.card[open]').forEach(applyCardOverflow)
+          main.querySelectorAll('.turn-group:not(.collapsed) details.card[open]').forEach(applyCardOverflow)
           return
         }
 
-        // Incremental card-level patching: untouched cards keep DOM & text selection intact
+        // Incremental group & card-level patching: untouched cards keep DOM & text selection intact
+        rawTurns.forEach((turn, turnIndex) => {
+          const groupEl = main.querySelector(`section.turn-group[data-turn="${CSS.escape(turn.id)}"]`)
+          if (!groupEl) return
+          const isCollapsed = failedOnly ? false : Boolean(turn.collapsed)
+          const wasCollapsed = groupEl.classList.contains('collapsed')
+          groupEl.classList.toggle('latest', turnIndex === 0)
+          groupEl.classList.toggle('collapsed', isCollapsed)
+          const slot = groupEl.querySelector('.turn-status-slot')
+          const statusHtml = turnStatusHtml(turn.events)
+          if (slot && slot._html !== statusHtml) { slot.innerHTML = statusHtml; slot._html = statusHtml }
+          if (wasCollapsed && !isCollapsed) {
+            groupEl.querySelectorAll('details.card[open]').forEach(applyCardOverflow)
+          }
+        })
+
         for (const event of visibleEvents) {
           const showOrig = Boolean(settings.showOriginal) || localOriginalCards.has(event.id) || event.state !== 'done' || !event.zhBody
           const sig = cardSignature(event, showOrig)
@@ -1537,7 +1619,7 @@
           cardEl.className = `card state-${event.state || 'pending'}`
           cardEl.innerHTML = cardInnerHtml(event)
           renderedCards.set(event.id, sig)
-          if (cardEl.open) applyCardOverflow(cardEl)
+          if (cardEl.open && !cardEl.closest('.turn-group.collapsed')) applyCardOverflow(cardEl)
         }
       }
 
@@ -1579,8 +1661,6 @@
         } else {
           collapsedCards.add(id)
         }
-        const ids = Array.from(mainEl.querySelectorAll('details.card'), el => el.dataset.card)
-        updateToggleAllIcon(ids)
       }, true)
 
       mainEl.addEventListener('click', async (e) => {
@@ -1589,14 +1669,17 @@
 
         const turnToggle = e.target.closest('[data-turn-toggle]')
         if (turnToggle) {
-          const block = turnToggle.closest('.turn-block')
-          const cards = Array.from(block?.querySelectorAll('details.card') || [])
-          const shouldOpen = cards.some(c => !c.open)
-          for (const card of cards) {
-            card.open = shouldOpen
-            if (shouldOpen) { collapsedCards.delete(card.dataset.card); applyCardOverflow(card) }
-            else collapsedCards.add(card.dataset.card)
+          const turnId = turnToggle.dataset.turnToggle
+          const group = turnToggle.closest('.turn-group')
+          if (!group) return
+          const collapsed = group.classList.toggle('collapsed')
+          const turnObj = (state.turns || []).find(t => t.id === turnId)
+          if (turnObj) turnObj.collapsed = collapsed
+          if (!collapsed) {
+            group.querySelectorAll('details.card[open]').forEach(applyCardOverflow)
           }
+          updateToggleAllIcon((state.turns || []).filter(t => (t.events || []).some(ev => ev.kind === 'reasoning')))
+          try { await request('setCollapsed', { id: turnId, collapsed }) } catch { /* ignore */ }
           return
         }
 
@@ -1727,16 +1810,16 @@
         }
       })
 
-      $('#toggleAllBtn').addEventListener('click', () => {
-        const cards = Array.from(mainEl.querySelectorAll('details.card'))
-        if (!cards.length) return
+      $('#toggleAllBtn').addEventListener('click', async () => {
         const expand = $('#toggleAllBtn').dataset.mode === 'expand'
-        for (const card of cards) {
-          card.open = expand
-          if (expand) { collapsedCards.delete(card.dataset.card); applyCardOverflow(card) }
-          else collapsedCards.add(card.dataset.card)
-        }
-        updateToggleAllIcon(cards.map(c => c.dataset.card))
+        const collapsed = !expand
+        for (const t of state.turns || []) t.collapsed = collapsed
+        mainEl.querySelectorAll('section.turn-group').forEach(group => {
+          group.classList.toggle('collapsed', collapsed)
+          if (!collapsed) group.querySelectorAll('details.card[open]').forEach(applyCardOverflow)
+        })
+        updateToggleAllIcon((state.turns || []).filter(t => (t.events || []).some(ev => ev.kind === 'reasoning')))
+        try { await request('setCollapsed', { all: true, collapsed }) } catch { /* ignore */ }
       })
 
       $('#failedFilterBtn').addEventListener('click', () => {

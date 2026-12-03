@@ -4,7 +4,7 @@
   "id": "cot-zh",
   "publisher": "xuezhengyu2005",
   "name": "思维链中文",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "把 coding agent 的英文思维链按轮次分组并翻译成简体中文。使用 DeepSeek API。",
   "license": "MIT",
   "repository": "https://github.com/XueZhengyu2005/orca-cot-zh",

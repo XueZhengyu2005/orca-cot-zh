@@ -87,6 +87,7 @@ export default async function activate(orca, deps = {}) {
   let backgroundQueued = false
   const readTranscripts = deps.readTranscripts ?? readRecentTranscripts
   const chatChoices = new Map()
+  const manualTurns = new Map()
   let workspace = null
   let chats = []
   let selectedChatId = null
@@ -142,9 +143,9 @@ export default async function activate(orca, deps = {}) {
 
   function mergeTurns(incoming) {
     const oldById = new Map(snapshot.turns.map(turn => [turn.id, turn]))
-    return incoming.map(turn => ({
+    return incoming.map((turn, index) => ({
       ...turn,
-      collapsed: oldById.get(turn.id)?.collapsed ?? false,
+      collapsed: manualTurns.has(turn.id) ? manualTurns.get(turn.id) : index > 0,
       events: turn.events.map(event => {
         if (event.kind !== 'reasoning') return event
         const before = oldById.get(turn.id)?.events?.find(old => old.id === event.id)
@@ -313,9 +314,22 @@ export default async function activate(orca, deps = {}) {
     return currentState()
   }
 
-  async function setCollapsed(id, collapsed) {
+  async function setCollapsed(input) {
+    if (input?.all) {
+      const val = Boolean(input.collapsed)
+      for (const turn of snapshot.turns) {
+        turn.collapsed = val
+        manualTurns.set(turn.id, val)
+      }
+      snapshot.lastUpdated = Date.now()
+      return currentState()
+    }
+    const id = input?.id
+    if (!id) return
+    const val = Boolean(input?.collapsed)
+    manualTurns.set(id, val)
     const turn = snapshot.turns.find(item => item.id === id)
-    if (turn) turn.collapsed = Boolean(collapsed)
+    if (turn) turn.collapsed = val
   }
 
   async function togglePanel() {
@@ -361,6 +375,7 @@ export default async function activate(orca, deps = {}) {
       controller = new AbortController()
       selectedChatId = input.id
       chatChoices.set(workspace, selectedChatId)
+      manualTurns.clear()
       snapshot.turns = []
       setStatus(true, '正在读取所选聊天…')
       await enqueue(refresh)
@@ -373,7 +388,7 @@ export default async function activate(orca, deps = {}) {
     orca.panels.handle('testConnection', async input => testConnection(draftSettings(settings, input)))
     orca.panels.handle('translateAll', async () => translateAll())
     orca.panels.handle('retryBlock', async (input) => retryBlock(input?.id))
-    orca.panels.handle('setCollapsed', async (input) => setCollapsed(input?.id, input?.collapsed))
+    orca.panels.handle('setCollapsed', async (input) => setCollapsed(input))
     orca.panels.handle('refresh', async () => { await enqueue(refresh); return currentState() })
     orca.panels.handle('togglePanel', async () => togglePanel())
   }
@@ -404,6 +419,7 @@ export default async function activate(orca, deps = {}) {
     following = false
     chats = []
     selectedChatId = null
+    manualTurns.clear()
     setStatus(false, '正在切换工作区…')
     scheduleTranslate(600)
   })
@@ -416,6 +432,7 @@ export default async function activate(orca, deps = {}) {
     controller = new AbortController()
     selectedChatId = layout?.id || null
     chats = layout?.chats || []
+    manualTurns.clear()
     snapshot.turns = []
     setStatus(true, '正在跟随聊天…')
     enqueue(async () => { if (await refresh()) await translatePending({ background: true }) }).catch(() => {})
