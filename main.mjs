@@ -166,13 +166,13 @@ export default async function activate(orca, deps = {}) {
       const workspacePath = context?.path ?? null
       if (signal.aborted) return false
       workspaceId = context?.local ? context.id : null
-      const layout = workspaceId && nativeChats?.focus(workspaceId)
+      const layout = workspaceId && nativeChats?.focus(workspaceId, workspacePath)
       if (layout || (following && workspace === workspacePath)) {
         following = true
         workspace = workspacePath
         chats = layout?.chats || []
         selectedChatId = layout?.id || null
-        snapshot.turns = selectedChatId ? mergeTurns(nativeChats.turns(workspaceId, selectedChatId)) : []
+        snapshot.turns = selectedChatId ? mergeTurns(nativeChats.turns(workspaceId, selectedChatId, workspacePath)) : []
         showSummary()
         return snapshot.turns.length > 0
       }
@@ -410,7 +410,7 @@ export default async function activate(orca, deps = {}) {
   if (nativeChats) focusTimer = setInterval(() => {
     if (!following || !workspaceId) return
     let layout
-    try { layout = nativeChats.focus(workspaceId) } catch { /* clear stale focus on a transient read error */ }
+    try { layout = nativeChats.focus(workspaceId, workspace) } catch { /* clear stale focus on a transient read error */ }
     if ((layout?.id || null) === selectedChatId) return
     controller.abort()
     controller = new AbortController()

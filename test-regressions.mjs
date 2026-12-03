@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, writeFile, unlink, rmdir, utimes } from 'node:fs/promises'
+import { mkdtemp, writeFile, unlink, rmdir, utimes, mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import activate, { deactivate } from './main.mjs'
+import { openNativeChats } from './lib/native-chats.mjs'
 import { readRecentTranscripts } from './lib/transcript.mjs'
 import { protectText, restoreText, normalizePlaceholders, splitForTranslation, translateReasoning, testConnection, validateApiBase } from './lib/translator.mjs'
 
@@ -314,6 +315,50 @@ test('normalizePlaceholders recovers common bracket variants without rewriting l
   t.mock.method(globalThis, 'fetch', async () => success('检查 《P0》 和 <P1>。'))
   await assert.rejects(translateReasoning({ text: source, settings: {} }), /占位符/)
 })
+
+test('openNativeChats resolves worktree-prefixed and path-matched workspace IDs and keeps newest reasoning first', async t => {
+  const { DatabaseSync } = await import('node:sqlite')
+  const dataDir = await mkdtemp(join(tmpdir(), 'cot-zh-orca-'))
+  t.after(() => rm(dataDir, { recursive: true, force: true }))
+  await mkdir(join(dataDir, 'profiles', 'local-default'), { recursive: true })
+
+  const repoPath = join(dataDir, 'repo')
+  const wid = `repo-uuid::${repoPath}`
+  const profile = new DatabaseSync(join(dataDir, 'profiles', 'local-default', 'profile-state.db'))
+  profile.exec('CREATE TABLE profile_state_document_parts (domain TEXT, part_key TEXT, payload TEXT)')
+  const putPart = (key, value) => profile.prepare('INSERT INTO profile_state_document_parts VALUES (?, ?, ?)').run('workspaceSession', JSON.stringify(key), JSON.stringify(value))
+  putPart(['activeWorkspaceExecutionHostId'], 'local')
+  putPart(['activeWorktreeId'], wid)
+  putPart(['activeGroupIdByWorktree', wid], 'g1')
+  putPart(['tabGroups', wid], [{ id: 'g1', activeTabId: 'tab-1' }])
+  putPart(['unifiedTabs', wid], [{ id: 'tab-1', entityId: 'chat-1', worktreeId: wid, contentType: 'agent-session', executionHostId: 'local', label: 'Demo' }])
+  profile.close()
+
+  const journal = new DatabaseSync(join(dataDir, 'agent-session-domain.db'))
+  journal.exec('CREATE TABLE journal_chat_state (session_id TEXT, workspace_id TEXT, epoch TEXT)')
+  journal.exec('CREATE TABLE journal_items (session_id TEXT, epoch TEXT, item_id TEXT, turn_item_id TEXT, kind TEXT, message_role TEXT, hidden INTEGER, root INTEGER, ordinal INTEGER, payload_json TEXT)')
+  journal.prepare('INSERT INTO journal_chat_state VALUES (?, ?, ?)').run('chat-1', wid, 'ep1')
+  const addReasoning = (itemId, ordinal, text) => journal.prepare('INSERT INTO journal_items VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
+    'chat-1', 'ep1', itemId, 'turn-1', 'message', 'reasoning', 0, 1, ordinal, JSON.stringify({ body: { blocks: [{ type: 'text', text }] } })
+  )
+  addReasoning('i1', 1, 'older')
+  addReasoning('i2', 2, 'newer')
+  journal.close()
+
+  const nc = await openNativeChats(dataDir)
+  assert.ok(nc)
+  try {
+    for (const [idArg, pathArg] of [[`worktree:${wid}`, null], ['opaque-id', repoPath]]) {
+      const focus = nc.focus(idArg, pathArg)
+      assert.equal(focus?.id, 'chat-1')
+      const turns = nc.turns(idArg, 'chat-1', pathArg)
+      assert.deepEqual(turns[0].events.map(e => e.raw), ['newer', 'older'])
+    }
+  } finally {
+    nc.close()
+  }
+})
+
 
 
 
